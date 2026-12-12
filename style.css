@@ -34,7 +34,6 @@ svg{width:1.3em;height:1.3em;flex:none;vertical-align:middle}
 h1{font:700 clamp(36px,3.28vw,51px)/1.28 var(--serif);letter-spacing:.07em;color:var(--strong)}
 .accent{position:relative;white-space:nowrap}
 .accent:after{content:'';position:absolute;width:105%;left:-4%;bottom:-.12em;height:.16em;border-top:3.5px solid #e99754;border-radius:50%;transform:rotate(-4deg);z-index:-1}
-#intro{margin-top:14px;color:var(--benign);font-size:17px;letter-spacing:.06em}
 #search-form{margin-top:29px;width:100%;height:62px;background:var(--surface);border:1px solid #d4ded6;border-radius:12px;padding:6px 6px 6px 20px;gap:12px;box-shadow:0 5px 17px #293b2810,0 1px 2px #293b2807}
 #search-form:focus-within{border-color:var(--green);box-shadow:0 0 0 3px #40987425}
 #search-form>svg{color:var(--benign);width:22px;height:22px}
@@ -77,14 +76,14 @@ h2{font-size:22px;letter-spacing:.05em}
 @media(max-width:940px){
  .hero{min-height:275px}.bar{height:66px}.hero-copy{width:55%}.hero-art,body:not(.searched) .hero-art{width:50%;right:-4%}
  body:not(.searched) #banner{min-height:calc(100svh - 67px)}
- #intro{font-size:15px}#search-form{margin-top:21px;padding-left:14px;gap:9px;height:55px}kbd{display:none}
+ #search-form{margin-top:21px;padding-left:14px;gap:9px;height:55px}kbd{display:none}
  .result{flex-direction:column;align-items:start;gap:14px;padding:18px}
  .editions{max-width:100%;justify-content:flex-start}
 }
 @media(max-width:700px){
- .hero-copy{padding:36px 0;width:100%}.hero-art{width:47%;top:30%;right:-4%;max-width:246px}.hero{min-height:0}
+ .hero-copy{padding:36px 0;width:100%}.hero-art{width:44%;top:27%;right:-3%;max-width:225px}.hero{min-height:0}
  h1{font-size:clamp(23px,5.1vw,34px);letter-spacing:.03em}.accent:after{border-width:2px}
- #intro{font-size:14px;margin-top:12px}#search-form{margin-top:34px}
+ #search-form{margin-top:34px}
  .brand img{width:36px}.brand strong{font-size:24px}.brand span{font-size:18px}
  body:not(.searched) .hero{flex-direction:column;padding:18px 0 30px;text-align:center}
  body:not(.searched) .hero-art{width:min(94%,420px);max-width:none;position:static;transform:none;margin-bottom:12px}
@@ -98,8 +97,8 @@ h2{font-size:22px;letter-spacing:.05em}
 @media(max-width:500px){
  .bar{height:61px}.brand{gap:6px}.soft{font-size:13px;gap:6px;padding:4px}
  body:not(.searched) #banner{min-height:calc(100svh - 62px)}
- .hero-copy{padding:31px 0 24px}.hero-art{width:47%;top:32%}
- h1{font-size:6vw;letter-spacing:.015em}#intro{font-size:13px}#search-form{margin-top:26px;height:52px;gap:7px;padding:5px 5px 5px 11px}
+ .hero-copy{padding:31px 0 24px}
+ h1{font-size:6vw;letter-spacing:.015em}#search-form{margin-top:26px;height:52px;gap:7px;padding:5px 5px 5px 11px}
  #search-form>svg{width:18px;height:18px}.primary{font-size:14px;padding:0 12px}
  #query::placeholder{font-size:14px}
 }

@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="在书屿按完整书名或作者全名跨站精确检索免费电子书。">
-  <title>书屿 eBookisle · 跨站电子书搜索</title>
+  <meta name="description" content="在书屿按完整书名或作者全名查找电子书。">
+  <title>书屿 eBookisle · 电子书搜索</title>
   <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=6">
+  <link rel="stylesheet" href="./style.css?v=7">
   <script>try{if(localStorage.getItem('eBookisle.theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
   <script defer src="./providers.js?v=7"></script>
   <script defer src="./search.js?v=6"></script>
-  <script defer src="./app.js?v=6"></script>
+  <script defer src="./app.js?v=7"></script>
 </head>
 <body>
   <header class="header">
@@ -26,13 +26,12 @@
         <img class="hero-art" src="./assets/island.webp" alt="" fetchpriority="high">
         <div class="hero-copy">
           <h1>发现下一本<span class="accent">好书</span></h1>
-          <p id="intro">跨站精确检索免费电子书</p>
           <form role="search" id="search-form" autocomplete="off">
             <span data-icon="search"></span>
             <input id="query" type="search" placeholder="完整书名或作者全名" aria-label="完整书名或作者全名" maxlength="160" enterkeyhint="search" required>
             <kbd id="shortcut" title="按 / 聚焦搜索框">/</kbd>
             <button class="iconbtn" id="clear-query" type="button" hidden aria-label="清空搜索"><span data-icon="x"></span></button>
-            <button id="submit" class="primary" type="submit">跨站搜索</button>
+            <button id="submit" class="primary" type="submit">搜索</button>
           </form>
           <noscript>请启用 JavaScript 进行检索。</noscript>
         </div>

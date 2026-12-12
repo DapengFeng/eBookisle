@@ -77,7 +77,7 @@ function external(cls,url,label){
 function emptyState(pending,failed){
   const box=make('div','empty');
   if(pending||checking){
-    box.textContent=pending?'正在跨站检索…':'正在核对同名书目…';
+    box.textContent=pending?'正在搜索…':'正在核对同名书目…';
     return box;
   }
   const message=failed?'未能连接检索网站，请重试。':reference?

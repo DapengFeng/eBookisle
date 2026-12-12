@@ -74,12 +74,8 @@ function external(cls,url,label){
   a.href=url;a.target='_blank';a.rel='noopener noreferrer';
   return a;
 }
-function emptyState(pending,failed){
+function emptyState(failed){
   const box=make('div','empty');
-  if(pending||checking){
-    box.textContent=pending?'正在搜索…':'正在核对同名书目…';
-    return box;
-  }
   const message=failed?'未能连接检索网站，请重试。':reference?
     '仅找到同名书目，未找到匹配的电子书。':
     '未找到完全匹配的电子书，请核对完整书名或作者全名。';
@@ -118,19 +114,21 @@ function bookRow(book){
   return row;
 }
 function render(){
-  const pending=lib.keys.length-groups.size;
+  const pending=groups.size<lib.keys.length;
   const errors=lib.keys.filter(k=>groups.get(k)===null);
+  const failed=errors.length===lib.keys.length;
   const books=BookMatch.group(lib.keys.flatMap(k=>groups.get(k)||[]));
-  const status=pending?`正在查询 ${pending} 个网站 · `:!books.length&&checking?'正在核对书目 · ':'';
-  $('progress').textContent=status+`精确匹配 ${books.length} 本`;
-  $('failed').hidden=!errors.length;
-  if(errors.length){
-    $('failed').textContent=`${errors.length} 个网站暂未连接。`;
+  const verifying=!pending&&!books.length&&checking;
+  $('progress').textContent=pending?'正在搜索…':verifying?'正在核对同名书目…':`精确匹配 ${books.length} 本`;
+  $('failed').hidden=pending||!errors.length;
+  if(!$('failed').hidden){
+    $('failed').textContent=failed?'搜索未完成。':'部分网站暂未连接。';
     const retry=make('button','retry','重新查询');
     retry.onclick=()=>$('search-form').requestSubmit();
     $('failed').append(retry);
   }
-  $('results').replaceChildren(...(books.length?books.map(bookRow):[emptyState(pending,errors.length===lib.keys.length)]));
+  $('results').hidden=!books.length&&(pending||verifying);
+  if(!$('results').hidden)$('results').replaceChildren(...(books.length?books.map(bookRow):[emptyState(failed)]));
 }
 document.addEventListener('keydown',e=>{
   if(e.key==='/'&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&e.target!==query){

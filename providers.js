@@ -5,7 +5,7 @@ window.LibrarySearch=(()=>{
     pg:{name:'古登堡计划',domain:'www.gutenberg.org',link:q=>'https://www.gutenberg.org/ebooks/search/?query='+q},
     shuge:{name:'书格',domain:'www.shuge.org',link:q=>'https://www.shuge.org/?s='+q},
     wiki:{name:'中文维基文库',domain:'zh.wikisource.org',link:q=>'https://zh.wikisource.org/w/index.php?title=Special:Search&fulltext=1&search='+q},
-    libgen:{name:'LibGen',domain:'libgen.la',link:q=>'https://libgen.la/index.php?req='+q},
+    libgen:{name:'LibGen',domain:'libgen.vc',link:q=>'https://libgen.vc/index.php?req='+q+'&curtab=e'},
     standard:{name:'Standard Ebooks',domain:'standardebooks.org',link:q=>'https://standardebooks.org/ebooks?query='+q},
     stax:{name:'OpenStax',domain:'openstax.org'},
     obp:{name:'Open Book Publishers',domain:'openbookpublishers.com'},

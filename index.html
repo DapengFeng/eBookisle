@@ -4,13 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="在书屿跨站检索免费电子书，按书名或作者搜索并前往原站阅读。">
+  <meta name="description" content="在书屿按完整书名或作者全名跨站精确检索免费电子书。">
   <title>书屿 eBookisle · 跨站电子书搜索</title>
   <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=5">
+  <link rel="stylesheet" href="./style.css?v=6">
   <script>try{if(localStorage.getItem('eBookisle.theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
-  <script defer src="./providers.js?v=5"></script>
-  <script defer src="./app.js?v=5"></script>
+  <script defer src="./providers.js?v=6"></script>
+  <script defer src="./search.js?v=6"></script>
+  <script defer src="./app.js?v=6"></script>
 </head>
 <body>
   <header class="header">
@@ -25,29 +26,22 @@
         <img class="hero-art" src="./assets/island.webp" alt="" fetchpriority="high">
         <div class="hero-copy">
           <h1>发现下一本<span class="accent">好书</span></h1>
-          <p id="intro">跨站搜索免费电子书</p>
+          <p id="intro">跨站精确检索免费电子书</p>
           <form role="search" id="search-form" autocomplete="off">
             <span data-icon="search"></span>
-            <input id="query" type="search" placeholder="输入书名、作者或关键词" aria-label="书名、作者或关键词" maxlength="160" enterkeyhint="search" required>
+            <input id="query" type="search" placeholder="完整书名或作者全名" aria-label="完整书名或作者全名" maxlength="160" enterkeyhint="search" required>
             <kbd id="shortcut" title="按 / 聚焦搜索框">/</kbd>
             <button class="iconbtn" id="clear-query" type="button" hidden aria-label="清空搜索"><span data-icon="x"></span></button>
             <button id="submit" class="primary" type="submit">跨站搜索</button>
           </form>
-          <div id="scope" hidden><span id="chosen"></span><button id="all">切回跨站搜索</button></div>
+          <noscript>请启用 JavaScript 进行检索。</noscript>
         </div>
       </div>
-    </section>
-    <section class="wrap" id="network" aria-labelledby="sites-title">
-      <div class="section-head"><h2 id="sites-title">单站搜索</h2><span id="hint">选择一个网站单独搜索</span></div>
-      <div id="sites"></div>
-      <noscript>请启用 JavaScript 进行检索。</noscript>
     </section>
     <section id="catalog" class="wrap" aria-labelledby="result-title" hidden>
       <div class="section-head">
         <h2 id="result-title">搜索结果</h2>
         <span id="progress" role="status"></span>
-        <a id="visit" class="visit" target="_blank" rel="noopener noreferrer" hidden>在原站搜索 <span data-icon="external"></span></a>
-        <select aria-label="按网站筛选" id="filter"><option value="">全部网站</option></select>
       </div>
       <p id="failed" hidden></p>
       <div id="results"></div>

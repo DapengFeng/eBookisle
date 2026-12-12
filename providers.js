@@ -2,23 +2,23 @@
 // Each search lives only in the current page. No third-party requests on page load.
 window.LibrarySearch=(()=>{
   const sites={
-    pg:{name:'古登堡计划',domain:'www.gutenberg.org',link:q=>'https://www.gutenberg.org/ebooks/search/?query='+q},
-    shuge:{name:'书格',domain:'www.shuge.org',link:q=>'https://www.shuge.org/?s='+q},
-    wiki:{name:'中文维基文库',domain:'zh.wikisource.org',link:q=>'https://zh.wikisource.org/w/index.php?title=Special:Search&fulltext=1&search='+q},
-    libgen:{name:'LibGen',domain:'libgen.vc',link:q=>'https://libgen.vc/index.php?req='+q+'&curtab=e'},
-    pdfdrive:{name:'PDF Drive',domain:'pdfdrive.com',placeholder:'输入书名或书名关键词'},
+    pg:{name:'古登堡计划',domain:'www.gutenberg.org'},
+    shuge:{name:'书格',domain:'www.shuge.org',link:q=>'https://www.shuge.org/?s='+q+'&post_type=portfolio'},
+    wiki:{name:'中文维基文库',domain:'zh.wikisource.org'},
+    pdfdrive:{name:'PDF Drive',domain:'pdfdrive.com'},
     standard:{name:'Standard Ebooks',domain:'standardebooks.org',link:q=>'https://standardebooks.org/ebooks?query='+q},
     stax:{name:'OpenStax',domain:'openstax.org'},
-    obp:{name:'Open Book Publishers',domain:'openbookpublishers.com'},
-    oapen:{name:'OAPEN',domain:'library.oapen.org',link:q=>'https://library.oapen.org/discover?query='+q}
+    obp:{name:'Open Book Publishers',domain:'doi.org'},
+    oapen:{name:'OAPEN',domain:'library.oapen.org'}
   };
   const clean=v=>String(v||'').replace(/\s+/g,' ').trim().slice(0,500);
   function entry(key,path,title,author){
-    const domain=key==='obp'?'doi.org':sites[key].domain;
+    const domain=sites[key].domain;
     if(!path||!title)return null;
     const url=new URL(path,'https://'+domain);
     if(url.protocol!=='https:'||url.hostname!==domain||url.username||url.password)return null;
-    return {key,url:url.href,title:clean(title),author:clean(author)};
+    const authors=(Array.isArray(author)?author:[author]).map(clean).filter(Boolean);
+    return {key,url:url.href,title:clean(title),authors};
   }
   async function get(url,signal,type='json'){
     const r=await fetch(url,{signal,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});
@@ -30,6 +30,18 @@ window.LibrarySearch=(()=>{
     const node=document.createElement('template');
     node.innerHTML=text;
     return node.content;
+  }
+  const authors=work=>(work.authorships||[]).map(a=>a.author?.display_name).filter(Boolean);
+  // Bibliographic references stay separate from the e-book results and their counts.
+  async function references(q,s){
+    const title=decodeURIComponent(q).replace(/[^\p{L}\p{M}\p{N} ]/gu,' ').trim();
+    if(!title)return [];
+    const api='https://api.openalex.org/works?filter=type:book,title.search:';
+    const data=await get(api+encodeURIComponent(title)+'&per_page=5&select=id,title,authorships,publication_year',s);
+    return data.results.flatMap(work=>{
+      const id=work.id?.match(/^https:\/\/openalex\.org\/(W\d+)$/)?.[1];
+      return id?[{url:'https://openalex.org/works/'+id,title:clean(work.title),author:clean(authors(work).join(', ')),year:clean(work.publication_year)}]:[];
+    });
   }
   const providers={
     async pdfdrive(q,s){
@@ -52,11 +64,17 @@ window.LibrarySearch=(()=>{
       });
     },
     async wiki(q,s){
-      const api='https://zh.wikisource.org/w/api.php?action=query&list=search&srnamespace=0&srprop=&srlimit=20&format=json&origin=*&srsearch=';
+      const api='https://zh.wikisource.org/w/api.php?action=query&generator=search&gsrnamespace=0&gsrlimit=40&format=json&formatversion=2&origin=*&prop=info&inprop=varianttitles&gsrsearch=intitle%3A';
       const data=await get(api+q,s);
-      return data.query.search.filter(x=>!/判决书|判決書|裁定书|裁定書/.test(x.title)||/判决书|判決書|裁定书|裁定書/.test(decodeURIComponent(q)))
-        .sort((a,b)=>a.title.length-b.title.length)
-        .map(x=>entry('wiki','/wiki/'+encodeURIComponent(x.title.replaceAll(' ','_')),x.title));
+      if(data.error)throw new Error('Wiki search unavailable');
+      const legal=/判决书|判決書|裁定书|裁定書/;
+      return (data.query?.pages||[]).filter(x=>!legal.test(x.title)||legal.test(decodeURIComponent(q)))
+        .sort((a,b)=>a.index-b.index)
+        .map(x=>{
+          const item=entry('wiki','/wiki/'+encodeURIComponent(x.title.replaceAll(' ','_')),x.title);
+          if(item)item.variants=Object.values(x.varianttitles||{}).map(clean);
+          return item;
+        });
     },
     async stax(q,s){
       const data=await get('https://openstax.org/apps/cms/api/v2/pages/?type=books.Book&limit=20&search='+q,s);
@@ -81,8 +99,7 @@ window.LibrarySearch=(()=>{
         for(const location of work.locations||[]){
           const m=location.landing_page_url?.match(/^https?:\/\/library\.oapen\.org\/handle\/(20\.500\.12657\/\d+)\/?$/i);
           if(!m)continue;
-          const by=(work.authorships||[]).slice(0,3).map(a=>a.author?.display_name).filter(Boolean).join(', ');
-          return entry('oapen','/handle/'+m[1],work.title,by);
+          return entry('oapen','/handle/'+m[1],work.title,authors(work));
         }
         return null;
       });
@@ -91,7 +108,7 @@ window.LibrarySearch=(()=>{
       const api='https://api.crossref.org/works?filter=prefix:10.11647,type:monograph,type:edited-book&rows=20&select=title,publisher,author,editor,DOI&query.bibliographic=';
       const data=await get(api+q,s);
       return data.message.items.filter(x=>/^10\.11647\/obp\./i.test(x.DOI)&&/open book publishers/i.test(x.publisher)).map(x=>{
-        const authors=(x.author||x.editor||[]).slice(0,3).map(a=>[a.given,a.family].filter(Boolean).join(' ')).join(', ');
+        const authors=(x.author||[]).map(a=>[a.given,a.family].filter(Boolean).join(' '));
         return entry('obp','/'+x.DOI,x.title?.[0]?.replace(/<[^>]*>/g,''),authors);
       });
     }
@@ -101,21 +118,26 @@ window.LibrarySearch=(()=>{
     for(const c of pending)c.abort();
     pending=[];
   }
-  function run(term,keys,notify){
+  function run(query,notify,onReference){
     cancel();
     const batch=pending;
-    for(const key of keys){
+    const q=encodeURIComponent(query.term);
+    function request(search,accept,done){
       const work=new AbortController();
       batch.push(work);
       const timer=setTimeout(()=>work.abort(),14000);
-      providers[key](encodeURIComponent(term),work.signal).then(items=>{
-        const good=items.filter(e=>e?.title);
+      search(q,work.signal).then(items=>{
+        const good=items.filter(e=>e?.title&&accept(e));
         return [...new Map(good.map(e=>[e.url,e])).values()];
       }).catch(()=>null).then(rows=>{
         clearTimeout(timer);
-        if(batch===pending)notify(key,rows);
+        if(batch===pending)done(rows);
       });
     }
+    for(const [key,search] of Object.entries(providers)){
+      request(search,query.matches,rows=>notify(key,rows));
+    }
+    request(references,query.titleMatches,rows=>onReference(rows?.[0]));
   }
   return {sites,keys:Object.keys(providers),run,cancel};
 })();

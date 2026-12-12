@@ -1,271 +1,52 @@
-# Genesis
+# 书屿 eBookisle
 
-A starter template for projects that want reusable quality checks and clear
-GitHub issue and pull request submissions. Each repository owns its contribution
-rules, toolchain choices, and review process; customize these defaults to fit.
+[打开书屿](https://dapengfeng.github.io/eBookisle/) · [中文图书](https://dapengfeng.github.io/eBookisle/#language=zh) · [资源导航](https://dapengfeng.github.io/eBookisle/#tab=sources)
 
-## What this template provides
+书屿是一个在浏览器中运行的跨站电子书检索站。输入时先匹配站内书目，按回车或点「跨站搜索」后查询外部书库。点击书封可查看版本信息，前往原网站阅读或下载。站点只发布书目和链接。
 
-- Repository quality checks managed with `pre-commit`
-- Formatting and linting defaults for common project assets
-- Five issue forms for bugs, features, documentation, maintenance, and questions
-- A pull request template with changelog entries, test evidence, and migration notes
-- Baseline ignore rules and repository metadata
+## 检索范围
 
-## Included tooling
+| 来源 | 查询方式 |
+| --- | --- |
+| Project Gutenberg | 本地官方书目快照和原站关键词检索 |
+| 书格、Standard Ebooks | 提取原站公开搜索结果中的图书标题和链接 |
+| 中文维基文库 | MediaWiki 检索，结果可能包含篇章 |
+| OpenStax | 出版社书目接口 |
+| Open Book Publishers | 在 Crossref 中按出版社 DOI 前缀查询专著与编著 |
+| OAPEN、LibGen | 点击带关键词的外部链接后前往原站，不会自动查询 |
 
-Enable only the toolchains your project needs. The supplied configuration covers:
+提交查询时，浏览器直接向五个在线来源发送关键词，不附带登录凭据。每个在线来源最多取首批 12 条，单站超时不影响其他结果。外部链接可用性和书籍许可由对应站点决定。OpenStax 和 Open Book Publishers 的备用检索链接使用必应限定站点查询。LibGen 收录了部分未经授权的副本。
 
-- C/C++ formatting and linting
-- Python formatting and linting
-- Rust formatting and static checks
-- Dockerfile linting
-- CMake formatting
-- Makefile linting
-- YAML validation and general repository hygiene checks
-- Conventional commit message validation
+- 中文支持常见繁简字形，部分外文名著可用中文译名检索。
+- 可按语言、来源和分类筛选，切换网格或列表。分享链接可恢复站内关键词和筛选，收件人主动提交后才会查询外站。
+- 按 `/` 聚焦搜索框。书架和外观偏好保存在当前浏览器的 localStorage 中。
+- 收藏不在设备间同步。检索范围是书目信息，未包含书籍正文。
 
-## Quick start
+## 数据和使用
 
-1. Use this repository as a template and clone the generated repository.
-2. Customize `.pre-commit-config.yaml` for your languages and install the
-   prerequisites required by the enabled hooks.
-3. Install `pre-commit` and both types of repository hooks:
+- `data/catalog.js` 由 [Project Gutenberg 官方 CSV](https://www.gutenberg.org/ebooks/offline_catalogs.html) 中的 Text 记录生成。日期为电子书上架日期，一部作品可以有多个版本。每条记录链接到[原站图书详情页](https://www.gutenberg.org/policy/linking.html)。
+- `data/curated.js` 收录额外的开放教材与技术书，链接至作者、学校、项目或出版社提供的资源。版本和使用许可请核对原站。
+- `data/zh.js` 为逐字搜索映射。网站插画和部分示意书封采用 AI 生成，其余书封由 CSS 排版。
 
-   ```bash
-   python -m pip install pre-commit
-   pre-commit install --hook-type pre-commit --hook-type commit-msg
-   ```
+## 本地预览和更新
 
-4. Run the repository checks:
+双击 `index.html` 即可打开，也可以在项目目录执行 `python -m http.server 8000 --bind 127.0.0.1`，然后访问 [localhost:8000](http://localhost:8000/)。
 
-   ```bash
-   pre-commit run --all-files
-   ```
+以下命令在项目根目录执行，生成脚本只需 Python 3.10+ 标准库。
 
-5. Add project code, build/test commands, and contribution documentation.
-   Conventional commit messages are checked by the supplied commit-msg hook;
-   adjust that configuration if your project uses a different convention.
+```sh
+# 从官方压缩书目更新，不下载任何图书正文
+python tools/build_catalog.py
 
-## Submitting an issue
+# 或指定已下载的 CSV / CSV.GZ
+python tools/build_catalog.py path/to/pg_catalog.csv.gz
 
-Search existing issues and read the project's contribution or support guidance
-first. Choose the form that matches the work:
-
-| Form | Use it for | Include |
-| --- | --- | --- |
-| [Bug report](.github/ISSUE_TEMPLATE/bug-report.yml) | Incorrect or unexpected behavior | Minimal reproduction, exact version/environment, expected and actual results |
-| [Feature request](.github/ISSUE_TEMPLATE/feature-request.yml) | A new capability or behavior change | User problem, proposed scope, observable acceptance criteria, alternatives |
-| [Documentation](.github/ISSUE_TEMPLATE/documentation.yml) | Missing, incorrect, or confusing docs | Page/path and version, current problem, proposed correction, completion criteria |
-| [Maintenance](.github/ISSUE_TEMPLATE/maintenance.yml) | Refactoring, dependencies, CI, or performance work | Evidence, scope, compatibility risks, measurable completion criteria |
-| [Question](.github/ISSUE_TEMPLATE/question.yml) | Usage help or a request that does not fit another form | Goal, specific question, what you tried, relevant environment |
-
-For a reproducible bug report:
-
-1. Reduce the problem to the smallest input, configuration, or example that
-   still fails. Attach it or provide an accessible link when possible.
-2. Include setup steps and exact commands or UI actions, in order.
-3. Separate expected behavior from actual output and include the full relevant
-   error text. Note how often it happens and the last working version if known.
-4. Record the project version or commit, installation method, OS, and relevant
-   runtime/dependency versions. A branch name alone is not a stable version.
-5. Remove secrets and personal data from logs and examples. Report security
-   vulnerabilities through the project's private security reporting channel,
-   not a public issue.
-
-Form placeholders are examples, not prefilled answers. Required fields request
-only the information needed to investigate or assess the proposal. Blank issues
-are disabled by default; the question form provides a general entry point.
-
-## Submitting a pull request
-
-Use the [pull request template](.github/PULL_REQUEST_TEMPLATE.md) and follow the
-project's own contribution requirements:
-
-- Explain the problem, resulting behavior, and scope. Link related issues;
-  use `Closes #123` only when the PR fully resolves the issue.
-- Write short changelog entries under applicable categories: **Added**,
-  **Changed**, **Fixed**, **Deprecated**, **Removed**, or **Security**.
-  Use **Internal** for changes with no user-facing impact. Update the project's
-  changelog or release-note files if it maintains them.
-- Record the exact commands, environment, and results of automated checks, or
-  reproducible manual checks. Explain skipped/failed checks and limitations.
-  For this repository, run `pre-commit run --all-files` before requesting review.
-- Attach screenshots or logs when useful. Explain breaking changes, migration
-  steps, risks, and rollback requirements.
-- Fill every section; use `None` or `Not applicable` with a reason when needed.
-  Check review items only after verifying them.
-- Replace every `{{PLACEHOLDER}}` in the PR template. The existing GitHub Actions
-  workflow reports uppercase template tokens in new or edited issue/PR titles
-  and bodies, excluding HTML comments. This check does not assess whether a
-  submission is complete or correct.
-
-Automated pre-commit update PRs use the same sections and explicitly record
-which checks were not run.
-
-## Example structured submissions
-
-These illustrative examples show the expected level of detail. Commands and
-results must be replaced with evidence from the actual change.
-
-### Bug report example
-
-````md
-## Context / Background
-
-- Goal: install both repository hooks using the quick-start instructions
-- Impact: ordinary formatting and lint checks do not run on commit
-
-## Reproduction Steps
-
-1. Clone a fresh copy of the repository with no existing local hooks.
-2. Install pre-commit with `python -m pip install pre-commit`.
-3. Run the old documented command: `pre-commit install -t commit-msg`.
-4. Check which hooks exist:
-
-   ```bash
-   test -f .git/hooks/commit-msg && echo 'commit-msg installed'
-   test -f .git/hooks/pre-commit || echo 'pre-commit missing'
-   ```
-
-## Expected Behavior
-
-The documented setup installs both pre-commit and commit-msg hooks.
-
-## Actual Behavior
-
-Only commit-msg is installed. Reproduces on every fresh clone.
-
-## Environment
-
-- Project commit: ffa8b7b
-- Installation: fresh Git clone, no custom core.hooksPath
-- OS: Ubuntu 24.04
-- Runtime / tools: Python 3.12, pre-commit 3.6.2, Git 2.43.0
-
-## Screenshots / Logs
-
-```text
-commit-msg installed
-pre-commit missing
-```
-````
-
-### Feature request example
-
-````md
-## Context / Background
-
-Contributors have questions about setup that are neither bugs nor new features.
-
-## Problem Statement
-
-Blank issues are disabled and no usage-question form is available.
-
-## Proposed Change
-
-- Add a question form asking for the goal, question, and previous attempts.
-- Keep environment details optional when they do not affect the answer.
-- Leave external support destinations to each project's maintainers.
-
-## Acceptance Criteria
-
-- [ ] The issue chooser offers a Question entry.
-- [ ] The form asks for a specific question and what the contributor tried.
-- [ ] Existing bug and feature forms remain available.
-
-## Alternatives Considered
-
-- Enable blank issues: easier to submit, but likely to omit useful context.
-- Use Discussions: suitable for projects that have enabled that feature.
-````
-
-### Pull request example
-
-````md
-## Summary of Changes
-
-- Fix quick-start setup so both formatting checks and commit-message checks
-  are installed locally.
-
-## Related Issue
-
-No linked issue; this corrects the documented hook installation command.
-
-## Changelog
-
-- Fixed: quick-start instructions now install both repository hooks.
-
-## Testing Evidence
-
-### Commands
-
-```bash
-pre-commit install --hook-type pre-commit --hook-type commit-msg
-test -f .git/hooks/pre-commit && test -f .git/hooks/commit-msg
-pre-commit run --all-files
+# 可选，在 Windows 上重新生成繁简字形映射
+python tools/build_zh.py
 ```
 
-### Results
+更新后检查书目数量、中文搜索、书架、筛选和原站链接，再提交变动。增加精选书时请在 `data/curated.js` 中使用唯一的英文短 ID 和正确的来源 URL，无需调整古登堡索引。
 
-```text
-Environment: Ubuntu 24.04, Python 3.12, pre-commit 3.6.2; fresh Git clone.
-Both hook files exist (exit 0).
-Applicable pre-commit checks passed; hooks without matching files were skipped.
-```
+## GitHub Pages
 
-## Screenshots or Logs
-
-Not applicable: this changes a documented shell command, with results above.
-
-## Breaking Changes
-
-- [x] No breaking changes
-- [ ] Breaking changes described below
-
-None. No application behavior or public interface changes.
-
-## Risks and Rollback
-
-The setup command installs checks that may modify files during future commits.
-No deployment is needed. Revert the documentation change to restore prior text;
-existing local hook installations are unaffected by reverting documentation.
-
-## Human Review Checklist
-
-- [x] I followed the project's applicable contribution guidelines
-- [x] The changes are limited to the stated problem
-- [x] The issue, motivation, and acceptance criteria are reflected in this PR
-- [x] Test commands and results, or manual verification and limitations, are recorded
-- [x] Documentation and changelog / release notes are updated where applicable
-- [x] Breaking changes, migration steps, risks, and rollback are documented where applicable
-- [x] Logs, screenshots, and examples contain no secrets or personal data
-````
-
-## Customizing for your project
-
-**Note for coding agents:** When adapting this template, rewrite this README
-for the actual repository and project. Verify its purpose, features, structure,
-setup, usage, and test commands against the code and existing documentation.
-Replace generic template content with project-specific information and follow
-the project's own conventions.
-
-- Replace the generic README with project documentation and, if useful, a
-  `CONTRIBUTING.md` describing project-specific setup, tests, and review rules.
-- Adapt form fields, required information, labels, and PR sections to your
-  project's workflow. Create any labels referenced by issue forms.
-- Change `.github/ISSUE_TEMPLATE/config.yml` to allow blank issues or add
-  `contact_links` for your actual support, discussion, or security destinations.
-- Configure a private security reporting channel and document it in your
-  project's security policy.
-- Add or remove toolchains in `.pre-commit-config.yaml` and extend `.gitignore`.
-- Add build, test, and release workflows appropriate to your stack.
-- Configure `PRE_COMMIT_PAT` if using the supplied quarterly pre-commit update
-  workflow, or replace that workflow with your preferred dependency updater.
-- Adapt or remove the placeholder validation workflow if your project needs to
-  discuss literal template tokens in issue or PR content.
-- Add any automation-specific instructions according to your own project's
-  conventions; this starter does not prescribe them.
-
-The forms use GitHub's [issue form syntax](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-issue-forms)
-and [form field schema](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-githubs-form-schema).
+开发分支为 `main`，Pages 的发布源为 `gh-pages` 分支根目录。入口和全部静态资源使用相对路径。合并更新后，可在确认当前提交是待发布版本后运行 `git push origin main:gh-pages`。不要强制推送。首次发布如果未自动启用，在仓库 Settings → Pages 中选择 Deploy from a branch，然后选择 `gh-pages` 和 `/(root)`。

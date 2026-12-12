@@ -8,3 +8,10 @@ install/
 # Python
 __pycache__/
 *.pyc
+
+# Only book metadata belongs in the published catalog.
+*.[pP][dD][fF]
+*.[eE][pP][uU][bB]
+*.mobi
+*.azw*
+pg_catalog.csv*

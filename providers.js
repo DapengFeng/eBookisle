@@ -6,6 +6,7 @@ window.LibrarySearch=(()=>{
     shuge:{name:'书格',domain:'www.shuge.org',link:q=>'https://www.shuge.org/?s='+q},
     wiki:{name:'中文维基文库',domain:'zh.wikisource.org',link:q=>'https://zh.wikisource.org/w/index.php?title=Special:Search&fulltext=1&search='+q},
     libgen:{name:'LibGen',domain:'libgen.vc',link:q=>'https://libgen.vc/index.php?req='+q+'&curtab=e'},
+    pdfdrive:{name:'PDF Drive',domain:'pdfdrive.com',placeholder:'输入书名或书名关键词'},
     standard:{name:'Standard Ebooks',domain:'standardebooks.org',link:q=>'https://standardebooks.org/ebooks?query='+q},
     stax:{name:'OpenStax',domain:'openstax.org'},
     obp:{name:'Open Book Publishers',domain:'openbookpublishers.com'},
@@ -31,6 +32,17 @@ window.LibrarySearch=(()=>{
     return node.content;
   }
   const providers={
+    async pdfdrive(q,s){
+      const api='https://pdfdrive.com/wp-json/wp/v2/pages?search_columns%5B%5D=post_title&_fields=title,link&per_page=50&search=';
+      const pages=await get(api+q,s);
+      const title=document.createElement('template');
+      // Only book pages, excluding author, locale and download links from the page index.
+      return pages.map(page=>{
+        if(!/^https:\/\/pdfdrive\.com\/[^/?#]+-e\d+(?:\.html)?\/?$/.test(page?.link)||!page.title?.rendered)return null;
+        title.innerHTML=page.title.rendered;
+        return entry('pdfdrive',page.link,title.content.textContent);
+      });
+    },
     async pg(q,s){
       const feed=await get('https://www.gutenberg.org/ebooks/search.opds/?query='+q,s,'xml');
       if(!feed.querySelector('feed'))throw new Error('Invalid OPDS');

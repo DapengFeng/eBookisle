@@ -11,6 +11,7 @@ const icons={
   shuge:'<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8 3v18m-5-14h3m-3 5h3m-3 5h3m9-11v7h-3V6z"/>',
   wiki:'<path d="M12 7v14c-3-3-6-3-10-3V4c4 0 7 0 10 3 3-3 6-3 10-3v14c-4 0-7 0-10 3Z"/>',
   libgen:'<path d="M3 4h4v16H3zm4 2h4v14H7zm6-1 4-1 4 15-4 1zM3 16h8m4-3 4-1"/>',
+  pdfdrive:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6m-8 3v7m-3-3 3 3 3-3"/>',
   standard:'<path d="m4 3 4 15 5-12m7-3-4 15-4-11M2 3h6m8 0h6M7 21h10"/>',
   stax:'<path d="M2 8 12 3l10 5-10 5L2 8Zm0 4 10 5 10-5M2 16l10 5 10-5"/>',
   obp:'<path d="M4 19c1-4 2-7 5-11 3-4 8-5 13-6-1 8-5 15-13 15M2 22 16 8m-5 5h6"/>',
@@ -31,6 +32,7 @@ $('theme').onclick=()=>{
 };
 
 const query=$('query');
+const defaultPlaceholder=query.placeholder;
 let selected='',term='',requested=[];
 const groups=new Map();
 const buttons=new Map();
@@ -51,6 +53,7 @@ for(const [key,site] of Object.entries(lib.sites)){
 }
 function choose(key){
   selected=key;
+  query.placeholder=lib.sites[key]?.placeholder||defaultPlaceholder;
   $('scope').hidden=!key;
   $('chosen').textContent=key?lib.sites[key].name:'';
   $('submit').textContent=key?'搜索':'跨站搜索';

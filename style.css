@@ -56,8 +56,8 @@ main{padding-bottom:72px}
 .section-head{gap:18px;margin-bottom:22px}
 h2{font-size:22px;letter-spacing:.05em;white-space:nowrap}
 #hint,#progress,#failed,.empty{color:var(--benign);font-size:14px}
-#sites{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px}
-.site{position:relative;gap:14px;border:1px solid var(--line);border-radius:13px;padding:23px 18px;background:var(--surface);text-align:left;font-weight:600;line-height:1.3;transition:transform .16s,border-color .16s,box-shadow .16s}
+#sites{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.site{position:relative;gap:14px;border:1px solid var(--line);border-radius:13px;padding:16px 18px;background:var(--surface);text-align:left;font-weight:600;line-height:1.3;transition:transform .16s,border-color .16s,box-shadow .16s}
 .site:hover,.site[aria-pressed=true]{border-color:var(--green);color:var(--green);transform:translateY(-2px);box-shadow:0 6px 15px #2036210c}
 .site[aria-pressed=true]{background:var(--wash)}
 .site>svg,.arrow{margin-left:auto;color:var(--benign);width:17px;height:17px}
@@ -65,6 +65,7 @@ h2{font-size:22px;letter-spacing:.05em;white-space:nowrap}
 .site small{color:var(--benign);font-size:12px;font-weight:400}
 .site small:empty{display:none}
 .pg{--tone:#1b7060}.shuge{--tone:#b25836}.wiki{--tone:#466da1}.libgen{--tone:#7f568d}
+.pdfdrive{--tone:#b14541}
 .standard{--tone:#a07c30}.stax{--tone:#347495}.obp{--tone:#997050}.oapen{--tone:#358070}
 .symbol{justify-content:center;width:46px;height:46px;flex:none;border-radius:12px;background:color-mix(in srgb,var(--tone) 11%,var(--surface));color:var(--tone)}
 .symbol svg{width:25px;height:25px}
@@ -96,13 +97,13 @@ h2{font-size:22px;letter-spacing:.05em;white-space:nowrap}
 .arrow{margin:0 0 0 5px;display:flex;align-items:center;flex:none}
 .empty{text-align:center;padding:40px 20px}
 @media(max-width:1120px){
- .wrap{width:91%}.site{gap:10px;padding:20px 12px}.symbol{width:38px;height:38px}
+ .wrap{width:91%}.site{gap:10px;padding:16px 12px}.symbol{width:38px;height:38px}
  #sites{gap:12px}.primary{padding-inline:19px}
 }
 @media(max-width:940px){
  .hero{min-height:275px}.bar{height:66px}.hero-copy{width:55%}.hero-art{width:50%;right:-4%}
  #intro{font-size:15px}#search-form{margin-top:21px;padding-left:14px;gap:9px;height:55px}kbd{display:none}
- #sites{grid-template-columns:repeat(2,minmax(0,1fr))}.site{padding:18px;gap:14px}
+ .site{font-size:14px;gap:8px}
 }
 @media(max-width:700px){
  .hero-copy{padding:36px 0;width:100%}.hero-art{width:47%;top:30%;right:-4%;max-width:246px}.hero{min-height:0}
@@ -110,7 +111,9 @@ h2{font-size:22px;letter-spacing:.05em;white-space:nowrap}
  #intro{font-size:14px;margin-top:12px}#search-form{margin-top:34px}
  .brand img{width:36px}.brand strong{font-size:24px}.brand span{font-size:18px}
  .section-head{gap:10px;margin-bottom:15px}h2{font-size:19px}#network{padding-top:26px}
- .site{gap:10px;font-size:14px;padding:16px 12px}
+ #sites{gap:10px}
+ #network:not(.compact) .site{flex-direction:column;align-items:start;gap:9px;min-height:102px;padding:13px}
+ #network:not(.compact) .site>svg{position:absolute;right:12px;top:17px}
  .symbol{width:35px;height:35px;border-radius:10px}.symbol svg{width:21px;height:21px}
  #hint,#failed,#progress,#filter{font-size:12px}
  #catalog .section-head{flex-wrap:wrap}#filter{padding:6px;max-width:34%}
@@ -124,10 +127,9 @@ h2{font-size:22px;letter-spacing:.05em;white-space:nowrap}
  h1{font-size:6vw;letter-spacing:.015em}#intro{font-size:13px}#search-form{margin-top:26px;height:52px;gap:7px;padding:5px 5px 5px 11px}
  #search-form>svg{width:18px;height:18px}.primary{font-size:14px;padding:0 12px}
  #query::placeholder{font-size:14px}
- #sites{gap:10px}.site{min-height:101px;display:flex;flex-direction:column;justify-content:flex-start;align-items:start;gap:9px;padding:13px;font-size:14px}
- .site>svg{position:absolute;right:12px;top:17px}
- .compact .site{flex-direction:row;align-items:center;min-height:0;font-size:12.5px;padding:8px 9px}
- .compact .site>svg{position:static}
+ #sites{gap:8px}
+ #network:not(.compact) .site{padding:12px 9px;font-size:clamp(12px,3.4vw,14px)}
+ .compact .site{font-size:12.5px;padding:8px 9px}
  .compact #sites{gap:6px}
  #progress{order:3;width:100%}
  #filter{max-width:58%}

@@ -36,10 +36,11 @@ const groups=new Map();
 const buttons=new Map();
 for(const [key,site] of Object.entries(lib.sites)){
   const btn=document.createElement('button');
+  const inline=lib.keys.includes(key);
   btn.className='site '+key;
   btn.dataset.key=key;
-  btn.innerHTML=`<span class="symbol">${svg(key)}</span><span class="site-name">${site.name}</span><small></small>${svg(site.link?'external':'search')}`;
-  btn.title=site.link?'在新标签页搜索 '+site.name:'只搜索 '+site.name;
+  btn.innerHTML=`<span class="symbol">${svg(key)}</span><span class="site-name">${site.name}</span><small></small>${svg(inline?'search':'external')}`;
+  btn.title=inline?'只搜索 '+site.name:'查看 '+site.name+' 原站搜索入口';
   btn.onclick=()=>{
     const q=query.value.trim();
     if(!q){choose(key);query.focus();return}
@@ -59,6 +60,7 @@ function clear(){
   lib.cancel();
   term='';groups.clear();requested=[];
   $('catalog').hidden=true;
+  $('visit').removeAttribute('href');
   $('network').classList.remove('compact');
   $('hint').textContent='选择一个网站单独搜索';
   $('results').replaceChildren();
@@ -81,15 +83,11 @@ $('search-form').onsubmit=event=>{
   run(selected,q);
 };
 function run(key,q){
-  const site=lib.sites[key];
-  if(site?.link){
-    window.open(site.link(encodeURIComponent(q)),'_blank','noopener,noreferrer');
-    return;
-  }
   clear();
   choose(key);
   term=q;
-  requested=key?[key]:lib.keys;
+  // A site can have both a live search adapter and an optional original-site link.
+  requested=key?lib.keys.filter(k=>k===key):lib.keys;
   $('network').classList.add('compact');
   $('hint').textContent='点击站点继续搜索';
   $('catalog').hidden=false;
@@ -97,7 +95,7 @@ function run(key,q){
   for(const k of requested)$('filter').add(new Option(lib.sites[k].name,k));
   $('filter').hidden=!!key;
   render();
-  lib.run(term,requested,(k,items)=>{groups.set(k,items);render()});
+  if(requested.length)lib.run(term,requested,(k,items)=>{groups.set(k,items);render()});
   if($('network').getBoundingClientRect().top>innerHeight*.54)$('network').scrollIntoView();
 }
 function make(tag,cls,content){
@@ -108,6 +106,22 @@ function make(tag,cls,content){
 }
 function render(){
   const pick=$('filter').value;
+  const site=lib.sites[selected||pick];
+  const direct=site?.link?.(encodeURIComponent(term));
+  $('visit').hidden=!direct||!requested.length;
+  if(direct)$('visit').href=direct;
+  else $('visit').removeAttribute('href');
+  $('failed').hidden=true;
+  if(!requested.length){
+    $('progress').textContent='';
+    const box=make('div','handoff');
+    const go=make('a','primary',`在 ${site.name} 搜索`);
+    go.href=direct;go.target='_blank';go.rel='noopener noreferrer';
+    go.insertAdjacentHTML('beforeend',svg('external'));
+    box.append(make('p','',`${site.name} 的结果需在原站查看。`),go);
+    $('results').replaceChildren(box);
+    return;
+  }
   const pending=requested.length-groups.size;
   const errors=requested.filter(k=>groups.get(k)===null);
   for(const k of requested){
@@ -146,7 +160,12 @@ function render(){
     link.append(badge,text,make('span','origin',lib.sites[e.key].name),arrow);
     list.append(link);
   }
-  if(!rows.length)list.append(make('p','empty',pending?'正在查询…':'暂未找到匹配的结果，请尝试其他关键词或单站搜索。'));
+  if(!rows.length){
+    const waiting=used.some(k=>!groups.has(k));
+    const failed=used.some(k=>groups.get(k)===null);
+    const message=failed?'部分结果未能加载，请重试。':'暂未找到匹配的结果，请尝试其他关键词。';
+    list.append(make('p','empty',waiting?'正在查询…':message));
+  }
   $('results').replaceChildren(list);
 }
 $('filter').onchange=render;

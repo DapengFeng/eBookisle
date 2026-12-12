@@ -76,6 +76,13 @@ h2{font-size:22px;letter-spacing:.05em;white-space:nowrap}
 .compact .site>svg{width:15px;height:15px}
 .compact .section-head{margin-bottom:15px}
 #filter{background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:7px 10px;margin-left:auto;font-size:14px;max-width:40%}
+.visit{margin-left:auto;display:inline-flex;align-items:center;gap:4px;color:var(--green);font-size:14px;white-space:nowrap}
+.visit svg{width:16px;height:16px}
+.visit:hover{text-decoration:underline;text-underline-offset:4px}
+.visit:not([hidden])+#filter{margin-left:0}
+.handoff{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:18px;padding:32px 14px}
+.handoff p{color:var(--benign)}
+.handoff a{height:42px;gap:5px;font-size:14px}
 #failed{margin-bottom:16px}
 #results{background:var(--surface);border-radius:14px;border:1px solid var(--line);overflow:hidden}
 .result{gap:18px;padding:18px 24px}

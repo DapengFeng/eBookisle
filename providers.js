@@ -61,6 +61,20 @@ window.LibrarySearch=(()=>{
       if(!doc.querySelector('main'))throw new Error('Unrecognized page');
       return [...doc.querySelectorAll('li[typeof="schema:Book"][about]')].map(li=>entry('standard',li.getAttribute('about'),li.querySelector('p:not(.author) [property="schema:name"]')?.textContent,li.querySelector('p.author')?.textContent));
     },
+    async oapen(q,s){
+      // OpenAlex also lists other editions. Return only canonical OAPEN handles.
+      const api='https://api.openalex.org/works?filter=locations.source.id:S4306402535,type:book&select=title,authorships,locations&per_page=40&search=';
+      const data=await get(api+q,s);
+      return data.results.map(work=>{
+        for(const location of work.locations||[]){
+          const m=location.landing_page_url?.match(/^https?:\/\/library\.oapen\.org\/handle\/(20\.500\.12657\/\d+)\/?$/i);
+          if(!m)continue;
+          const by=(work.authorships||[]).slice(0,3).map(a=>a.author?.display_name).filter(Boolean).join(', ');
+          return entry('oapen','/handle/'+m[1],work.title,by);
+        }
+        return null;
+      });
+    },
     async obp(q,s){
       const api='https://api.crossref.org/works?filter=prefix:10.11647,type:monograph,type:edited-book&rows=20&select=title,publisher,author,editor,DOI&query.bibliographic=';
       const data=await get(api+q,s);

@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "书屿 · Z-Library",
+  "version": "1.0.0",
+  "description": "把从书屿打开的 Z-Library 搜索结果带回书屿，按书名保存选中的 PDF。",
+  "background": { "service_worker": "worker.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://dapengfeng.github.io/eBookisle/*"],
+      "js": ["isle.js"]
+    },
+    {
+      "matches": ["https://z-library.sk/s/*"],
+      "js": ["zlibrary.js", "results.js"]
+    }
+  ]
+}

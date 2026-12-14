@@ -5,6 +5,7 @@ const icons={
   moon:'<path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/>',
   sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
   search:'<circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/>',
+  download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
   x:'<path d="m6 6 12 12M6 18 18 6"/>',
   external:'<path d="M6 18 18 6M7 6h11v11"/>',
 };
@@ -24,6 +25,7 @@ $('theme').onclick=()=>{
 
 const query=$('query');
 const groups=new Map();
+const zSearch=$('z-search');
 let term='',reference,checking=false;
 
 function clear(){
@@ -31,6 +33,10 @@ function clear(){
   groups.clear();
   term='';
   reference=null;
+  zSearch.hidden=true;
+  zSearch.removeAttribute('href');
+  delete zSearch.dataset.id;
+  $('download-status').hidden=true;
   $('catalog').hidden=true;
   $('results').replaceChildren();
 }
@@ -50,6 +56,8 @@ $('search-form').onsubmit=event=>{
   if(!match.term){query.setCustomValidity('请输入完整书名或作者全名');query.reportValidity();return}
   clear();
   term=query.value.trim();
+  zSearch.href=ZLibrary.searchUrl(match.term);
+  zSearch.dataset.id=crypto.randomUUID();
   checking=true;
   document.body.classList.add('searched');
   $('catalog').hidden=false;
@@ -73,6 +81,57 @@ function external(cls,url,label){
   const a=make('a',cls,label);
   a.href=url;a.target='_blank';a.rel='noopener noreferrer';
   return a;
+}
+function downloadStatus(status){
+  const text={
+    pending:'正在获取 PDF…',
+    saved:'已向浏览器提交下载。',
+    failed:'未能读取 PDF。请在 Z-Library 打开该书，检查下载是否可用。'
+  }[status];
+  if(!text)return;
+  $('download-status').textContent=text;
+  $('download-status').hidden=false;
+  if(status==='failed')zSearch.hidden=false;
+}
+// Extension data is untrusted too. Recheck both the link destination and exact match.
+document.addEventListener('ebookisle:results',event=>{
+  let msg;
+  try{msg=JSON.parse(event.detail)}catch{return}
+  if(!term||msg?.id!==zSearch.dataset.id||!Array.isArray(msg.rows))return;
+  const query=BookMatch.create(term);
+  const hits=new Map();
+  for(const row of msg.rows){
+    const item=ZLibrary.record({title:row?.title,authors:row?.authors,url:row?.url,format:'pdf',download:row?.pdf});
+    if(item&&query.matches(item))hits.set(item.url,item);
+  }
+  groups.set('zlib',[...hits.values()]);
+  render();
+});
+document.addEventListener('ebookisle:download',event=>{
+  let msg;
+  try{msg=JSON.parse(event.detail)}catch{return}
+  if(term&&msg?.id===zSearch.dataset.id)downloadStatus(msg.status);
+});
+function pdfLink(item,suffix){
+  const link=external('edition pdf',item.pdf,'下载 PDF'+suffix);
+  link.title=ZLibrary.fileName(item.title);
+  link.setAttribute('aria-label','下载 '+link.title);
+  link.insertAdjacentHTML('beforeend',svg('download'));
+  link.onclick=async event=>{
+    if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+    event.preventDefault();
+    if(link.ariaBusy==='true')return;
+    const id=zSearch.dataset.id;
+    link.ariaBusy='true';
+    downloadStatus('pending');
+    try{
+      await ZLibrary.save(item);
+      if(id===zSearch.dataset.id)downloadStatus('saved');
+    }catch{
+      if(id===zSearch.dataset.id)downloadStatus('failed');
+    }finally{link.ariaBusy='false'}
+  };
+  return link;
 }
 function emptyState(failed){
   const box=make('div','empty');
@@ -99,7 +158,8 @@ function bookRow(book){
   if(book.author)text.append(make('span','by',book.author));
   const links=make('div','editions');
   const counts=new Map();
-  for(const {key,url} of book.links){
+  for(const item of book.links){
+    const {key,url}=item;
     const n=(counts.get(key)||0)+1;
     counts.set(key,n);
     const repeated=book.links.some(link=>link.key===key&&link.url!==url);
@@ -108,19 +168,21 @@ function bookRow(book){
     const link=external('edition',url,name);
     link.setAttribute('aria-label',book.title+' · '+name);
     link.insertAdjacentHTML('beforeend',svg('external'));
-    links.append(link);
+    if(url!==item.pdf)links.append(link);
+    if(item.pdf)links.append(pdfLink(item,suffix));
   }
   row.append(text,links);
   return row;
 }
 function render(){
   const pending=groups.size<lib.keys.length;
+  zSearch.hidden=groups.get('zlib')!==null;
   const errors=lib.keys.filter(k=>groups.get(k)===null);
   const failed=errors.length===lib.keys.length;
   const books=BookMatch.group(lib.keys.flatMap(k=>groups.get(k)||[]));
   const verifying=!pending&&!books.length&&checking;
   $('progress').textContent=pending?'正在搜索…':verifying?'正在核对同名书目…':`精确匹配 ${books.length} 本`;
-  $('failed').hidden=pending||!errors.length;
+  $('failed').hidden=pending||!errors.some(k=>k!=='zlib');
   if(!$('failed').hidden){
     $('failed').textContent=failed?'搜索未完成。':'部分网站暂未连接。';
     const retry=make('button','retry','重新查询');

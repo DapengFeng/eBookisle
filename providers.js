@@ -2,6 +2,7 @@
 // Each search lives only in the current page. No third-party requests on page load.
 window.LibrarySearch=(()=>{
   const sites={
+    zlib:{name:'Z-Library',domain:'z-library.sk'},
     pg:{name:'古登堡计划',domain:'www.gutenberg.org'},
     shuge:{name:'书格',domain:'www.shuge.org',link:q=>'https://www.shuge.org/?s='+q+'&post_type=portfolio'},
     wiki:{name:'中文维基文库',domain:'zh.wikisource.org'},
@@ -43,6 +44,12 @@ window.LibrarySearch=(()=>{
     });
   }
   const providers={
+    async zlib(q,s){
+      const doc=await get(ZLibrary.searchUrl(decodeURIComponent(q)),s,'html');
+      const items=ZLibrary.parse(doc);
+      if(!items)throw new Error('No readable Z-Library results');
+      return items;
+    },
     async pg(q,s){
       const feed=await get('https://www.gutenberg.org/ebooks/search.opds/?query='+q,s,'xml');
       if(!feed.querySelector('feed'))throw new Error('Invalid OPDS');
@@ -110,10 +117,10 @@ window.LibrarySearch=(()=>{
     cancel();
     const batch=pending;
     const q=encodeURIComponent(query.term);
-    function request(search,accept,done){
+    function request(search,accept,done,timeout=14000){
       const work=new AbortController();
       batch.push(work);
-      const timer=setTimeout(()=>work.abort(),14000);
+      const timer=setTimeout(()=>work.abort(),timeout);
       search(q,work.signal).then(items=>{
         const good=items.filter(e=>e?.title&&accept(e));
         return [...new Map(good.map(e=>[e.url,e])).values()];
@@ -123,7 +130,7 @@ window.LibrarySearch=(()=>{
       });
     }
     for(const [key,search] of Object.entries(providers)){
-      request(search,query.matches,rows=>notify(key,rows));
+      request(search,query.matches,rows=>notify(key,rows),key==='zlib'?5000:14000);
     }
     request(references,query.titleMatches,rows=>onReference(rows?.[0]));
   }

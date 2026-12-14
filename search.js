@@ -22,7 +22,7 @@ const BookMatch=(()=>{
     for(const item of items){
       const key=JSON.stringify([normalize(item.title),...item.authors.map(normalize)]);
       if(!books.has(key))books.set(key,{title:item.title,author:item.authors.join(', '),links:[]});
-      books.get(key).links.push({key:item.key,url:item.url});
+      books.get(key).links.push({key:item.key,url:item.url,...(item.pdf?{pdf:item.pdf,title:item.title}:{})});
     }
     return [...books.values()];
   }

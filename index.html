@@ -7,11 +7,12 @@
   <meta name="description" content="在书屿按完整书名或作者全名查找电子书。">
   <title>书屿 eBookisle · 电子书搜索</title>
   <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=7">
+  <link rel="stylesheet" href="./style.css?v=9">
   <script>try{if(localStorage.getItem('eBookisle.theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
-  <script defer src="./providers.js?v=7"></script>
-  <script defer src="./search.js?v=6"></script>
-  <script defer src="./app.js?v=8"></script>
+  <script defer src="./extension/zlibrary.js?v=9"></script>
+  <script defer src="./providers.js?v=9"></script>
+  <script defer src="./search.js?v=9"></script>
+  <script defer src="./app.js?v=9"></script>
 </head>
 <body>
   <header class="header">
@@ -41,8 +42,10 @@
       <div class="section-head">
         <h2 id="result-title">搜索结果</h2>
         <span id="progress" role="status"></span>
+        <a id="z-search" class="edition" target="_blank" rel="noopener noreferrer" hidden>在 Z-Library 搜索 <span data-icon="external"></span></a>
       </div>
       <p id="failed" hidden></p>
+      <p id="download-status" role="status" hidden></p>
       <div id="results"></div>
     </section>
   </main>

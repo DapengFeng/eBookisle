@@ -55,6 +55,10 @@ body:not(.searched) .hero-art{width:56%;right:-5%}
 h2{font-size:22px;letter-spacing:.05em}
 #progress,#failed,.empty,.by{color:var(--benign);font-size:14px}
 #failed{margin-bottom:16px}
+#z-search{margin-left:auto;font-size:13px}
+#download-status{margin-bottom:14px;color:var(--benign);font-size:14px;overflow-wrap:anywhere}
+.edition.pdf{color:var(--surface);background:var(--green)}
+.edition.pdf:hover{box-shadow:0 0 0 3px var(--wash)}
 #results{background:var(--surface);border-radius:14px;border:1px solid var(--line);overflow:hidden}
 .result{gap:20px;padding:22px 24px;justify-content:space-between}
 .result+.result{border-top:1px solid var(--line)}
